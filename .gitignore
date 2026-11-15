@@ -1,0 +1,14 @@
+# Du lieu cao ve: tao lai bang `python scrape_data.py`
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Word lock file / OS
+~$*
+.DS_Store
+Thumbs.db
