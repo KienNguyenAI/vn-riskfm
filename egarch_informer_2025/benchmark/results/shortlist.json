@@ -1,0 +1,14 @@
+{
+  "1": [
+    "EWMA",
+    "mean22",
+    "EGARCH_Informer",
+    "ExtraTrees"
+  ],
+  "5": [
+    "ExtraTrees",
+    "GRU",
+    "EGARCH_Informer",
+    "EWMA"
+  ]
+}

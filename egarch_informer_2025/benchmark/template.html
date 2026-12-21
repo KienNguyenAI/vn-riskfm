@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>So sánh dự báo biến động · S&P 500 và VN30</title>
+<style>
+*{box-sizing:border-box} body{font:15px/1.5 system-ui,sans-serif;color:#193748;background:#f4f6f6;margin:0}
+main{max-width:1100px;margin:auto;padding:28px 20px 60px}
+h1{font-size:clamp(24px,4vw,36px);letter-spacing:-1.3px;margin:4px 0 8px;line-height:1.25}
+small,label,summary{font-weight:650;color:#35566a}small{letter-spacing:.12em;color:#006658}
+p{margin:6px 0 14px}nav,.cards{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}
+label{flex:1;min-width:140px;font-size:13px}select{margin-top:4px;display:block;width:100%;background:white;font:inherit;font-size:14px;color:#193748;border:1px solid #b8ccd1;border-radius:6px;padding:10px}
+article{background:#fff;flex:1;min-width:190px;padding:12px 16px;border-radius:8px;border-top:4px solid #47687b}
+article.paper{border-color:#396eb0}article.ours{border-color:#097661}
+article b{display:block;font-size:24px;margin:3px 0;font-variant-numeric:tabular-nums}
+article span{font-size:13px}article strong{font-size:14px}
+#caption{color:#345360}.box{overflow:auto;border:1px solid #d7e1e3;border-radius:8px}
+table{border-collapse:collapse;background:#fff;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:9px 12px;border-bottom:1px solid #e5edee;white-space:nowrap}
+th{font-size:13px;color:#e6f3f2;background:#163b50}
+td:nth-child(2),th:nth-child(2),td:nth-child(3),th:nth-child(3){text-align:left}
+tr.paper{background:#e7f0fd;color:#244f89;font-weight:650}tr.ours{background:#ddf3eb;color:#076150;font-weight:650}
+tr:hover{background:#fef4da}td:nth-child(3){font-size:12px}td:nth-child(2){font-weight:600}td:nth-child(4){min-width:114px}
+td i{height:3px;display:block;margin:3px 0 0 auto;background:#6ea59f}
+details{margin-top:18px;background:white;padding:12px 16px;border-radius:8px}summary{cursor:pointer}
+a{color:#145c96}.note{font-size:13px;margin-top:14px}
+@media print{main{padding:0}td,th{padding:4px 7px}nav{margin:6px 0}body{background:white}*{print-color-adjust:exact}}
+</style>
+<main><small>NGHIÊN CỨU CHUỖI THỜI GIAN &nbsp; / &nbsp; EGARCH–INFORMER 2025</small>
+<h1>So sánh dự báo biến động</h1>
+<p>Dự báo bình phương lợi suất của một phiên. Mỗi bảng chỉ so sánh các mô hình trên cùng thị trường, cùng ngày đích và cùng chân trời.</p>
+<nav>
+<label>Thị trường<select id="market"><option value="sp500">S&amp;P 500</option><option value="vn30">VN30</option></select></label>
+<label>Giai đoạn<select id="period"><option value="validation">2023 · Chọn ứng viên</option><option selected value="2024">2024 · Theo bài báo</option><option value="extension">2025 – 13/11/2026</option><option value="new">16/11 – 18/12/2026</option></select></label>
+<label>Chân trời<select id="h"><option value="1">t+1 · Phiên kế tiếp</option><option value="5">t+5 · Phiên thứ năm</option></select></label>
+<label>Xếp theo<select id="measure"><option value="rmse">RMSE</option><option value="mae">MAE</option><option value="mse">MSE</option></select></label>
+</nav>
+<div id="caption"></div><div class="cards" id="cards"></div>
+<p id="msg"></p>
+<div class="box"><table><thead><tr><th>Hạng</th><th>Mô hình</th><th>Vai trò</th><th id="key">RMSE</th><th id="alt">MAE</th><th id="alt2">MSE</th><th>Giảm so với bài báo¹</th></tr></thead>
+<tbody id="body"></tbody></table></div>
+<p class="note">¹ So với EGARCH–Informer do nhóm cài đặt lại. Số dương là cải thiện. RMSE và MAE nhân 10.000, MSE nhân 100 triệu. Dấu ★ đánh dấu 4 ứng viên đã khóa theo RMSE trên S&amp;P 500 năm 2023.</p>
+<details open><summary>Đọc kết quả</summary><p>Xanh dương là bản chạy lại của bài báo. Xanh lá là đề xuất phối hợp bốn dự báo, ưu tiên các lần dự báo gần đây có mức biến động tương tự. So với chia đều để kiểm tra đóng góp của cách tính trọng số.</p><p>Giai đoạn đến 13/11/2026 từng được xem. Mẫu tiếp theo chỉ dài 24 phiên. Không dùng mô hình đứng đầu trên mẫu mới để thay thế lựa chọn năm 2023.</p>
+<p>GRU và LSTM có EGARCH nhận thêm phương sai có điều kiện. Mạng GRU độc lập, các mạng tích chập, mô hình dùng attention và MoE nhận lợi suất, độ lớn lợi suất và VIX. Patch và Inverted là các bản nhỏ tự cài đặt.</p>
+<a href="https://www.mdpi.com/2227-7390/13/19/3108">Bài báo gốc</a> · <a id="raw">Tải bảng số liệu</a></details>
+</main>
+<script>
+const db=/*DATA*/;
+const $=id=>document.getElementById(id),fmt=(v,n=5)=>Number(v).toLocaleString('vi-VN',{minimumFractionDigits:n,maximumFractionDigits:n});
+const labels={previous:'Giữ mức hôm trước',mean22:'Trung bình 22 phiên',RF:'Random Forest',ExtraTrees:'Extra Trees',HistGB:'Histogram Gradient Boosting',EGARCH_Informer:'EGARCH–Informer',GRU_EG:'GRU có EGARCH',LSTM_EG:'LSTM có EGARCH',GRU:'GRU độc lập',Haar_TCN:'Haar + TCN',MultiTCN_GRU:'TCN đa thang + GRU',Patch:'Transformer theo đoạn',Inverted:'Transformer theo biến',MoE:'Mixture of Experts',Equal4:'Chia đều 4 mô hình',Recent4:'Trọng số theo sai số gần đây',State4:'Trọng số theo trạng thái'};
+const name=k=>labels[k]||k;
+const role=k=>k==='EGARCH_Informer'?'Bài báo chạy lại':k==='State4'?'Nhóm đề xuất':['Equal4','Recent4'].includes(k)?'Thử từng phần':['previous','mean22','GARCH','EGARCH','EWMA','HAR'].includes(k)?'Baseline':'Ứng viên';
+function draw(){
+ const market=$('market').value,h=$('h').value,period=$('period').value,key=$('measure').value;
+ const rows=db.rows[market].filter(x=>x.h===h&&(x.period||'validation')===period).sort((x,y)=>x[key]-y[key]||x.mae-y.mae);
+ const best=rows[0],paper=rows.find(x=>x.model==='EGARCH_Informer'),ours=rows.find(x=>x.model==='State4');
+ const targets=[key,...['rmse','mae','mse'].filter(x=>x!==key)];
+ ['key','alt','alt2'].forEach((t,i)=>$(t).textContent=targets[i].toUpperCase());
+ const tag=v=>v.model===paper.model?'paper':v.model==='State4'?'ours':'';
+ $('caption').textContent=best.n+' phiên · '+rows.length+' cấu hình · '+key.toUpperCase()+' càng thấp càng tốt'+(period==='new'?' · Mẫu ngắn, chỉ tham khảo':'');
+ $('cards').innerHTML=[best,paper,ours].map((r,i)=>r?'<article class="'+tag(r)+'"><span>'+['Thấp nhất trong bảng','Đối chứng bài báo','Đề xuất của nhóm'][i]+'</span><b>'+fmt(r[key])+'</b><strong>'+name(r.model)+'</strong></article>':'').join('');
+ $('msg').textContent='Bốn ứng viên từ S&P 500 cho t+'+h+' gồm '+db.chosen[h].map(name).join(', ')+'.';
+ $('body').innerHTML=rows.map((r,i)=>{const g=100*(1-r[key]/paper[key]);return '<tr class="'+tag(r)+'"><td>'+(i+1)+'</td><td>'+name(r.model)+(db.chosen[h].includes(r.model)?' ★':'')+'</td><td>'+role(r.model)+'</td>'+targets.map((k,j)=>'<td>'+fmt(r[k])+(j===0?'<i style="width:'+100*r[k]/rows[rows.length-1][k]+'%"></i>':'')+'</td>').join('')+'<td>'+(r===paper?'—':(g>0?'+':'')+fmt(g,2)+'%')+'</td></tr>'}).join('');
+ $('raw').href='results/'+market+'/'+(period==='validation'?'validation':'scores')+'.csv';
+}
+document.querySelectorAll('select').forEach(s=>s.onchange=draw);draw()
+</script></html>

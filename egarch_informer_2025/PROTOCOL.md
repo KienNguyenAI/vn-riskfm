@@ -1,0 +1,11 @@
+# Kế hoạch đối chiếu EGARCH–Informer 2025
+
+Lập trước lượt chạy mới. Đây là thử nghiệm thăm dò vì các ngày kiểm tra S&P 500 và VN30 đã được dùng trong những nghiên cứu trước của dự án.
+
+1. Dùng [bài Mathematics 2025, 13(19), 3108](https://www.mdpi.com/2227-7390/13/19/3108) làm đối chứng chính. Xử lý S&P 500 trước, giữ nguyên mã, tham số và cách chọn mô hình khi chạy VN30. Giữ cả kết quả không thuận lợi. Chưa đưa dữ liệu hai thị trường vào cùng tập huấn luyện.
+2. Tại cuối ngày t dự báo riêng y = ln²(P[t+h]/P[t+h−1]) cho h = 1, 5 theo mục 4.1. Chốt dữ liệu ngày 13/11/2026. Dùng giá đóng cửa điều chỉnh S&P 500 và giá chỉ số VN30 từ 2015. VIX ở Mỹ đến hết ngày t, tại Việt Nam chỉ lấy ngày Mỹ sớm hơn t. Đây là thay thế khi thiếu chỉ số biến động nội địa tương đương.
+3. Chia theo ngày đích. Huấn luyện 2015–2021, chọn epoch trên 2022–2023, chấm riêng 2024. Loại nhãn chưa biết khi dự báo cho đầu giai đoạn tiếp theo. Báo cáo riêng 2025 đến 13/11/2026, không chọn lại mô hình theo điểm 2024.
+4. Mốc gồm lặp lại bình phương lợi suất, trung bình 22 ngày, GARCH, EGARCH, HAR, AR(1), GRU, LSTM. Tái cài đặt EGARCH–Informer từ mô tả với đầu vào 22 bước gồm lợi suất, phương sai EGARCH và VIX. Mỗi mạng huấn luyện ba lần (11, 29, 47). Tính trung bình dự báo trước khi chấm. Ước lượng lại GARCH và EGARCH theo khối 63 ngày chỉ bằng dữ liệu đã có, cập nhật trạng thái mỗi ngày.
+5. Đề xuất của nhóm là phối hợp phương sai EGARCH với HAR có VIX và lợi suất âm. Mỗi chân trời dùng trọng số riêng học từ sai số QLIKE của tối đa 252 dự báo đã biết kết quả, giảm một nửa trọng số sau 63 phiên, phạt 0,01 lần bình phương khoảng cách tới 0,5. Lưới trọng số EGARCH từ 0 đến 1 cách nhau 0,01. So thêm hai thành phần và phối hợp cố định 50/50. Không khẳng định tính mới quốc tế của phép phối hợp.
+6. Báo cáo MAE và RMSE theo phương trình 6–7. Ưu tiên RMSE khi xếp hạng, kèm MSE. So sánh chênh lệch mất mát theo ngày với Newey–West trễ 10, hai phía, chưa hiệu chỉnh nhiều phép thử. Chỉ kết luận vượt hai mốc về điểm số khi thấp hơn đồng thời bản tái cài đặt và EGARCH. Tách biệt cải thiện điểm số với bằng chứng thống kê. Rủi ro đuôi là đánh giá bổ sung, không dùng chọn tham số.
+7. Điểm công bố trong mục 4.2.1 là số làm tròn. Không sử dụng số đó để kiểm định cặp hoặc tuyên bố vượt tác giả. Tệp kết quả từng ngày và toàn bộ thiết lập huấn luyện của tác giả chưa có trong dự án.
