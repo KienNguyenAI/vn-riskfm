@@ -413,6 +413,7 @@ def main():
         ("    7.3. Phân tích thành phần và tác động hai mặt của VIX Mỹ", False),
         ("    7.4. Kiểm định thống kê ghép cặp và độ ổn định qua các năm", False),
         ("    7.5. So sánh chuyển giao Mỹ – VN30 và kế thừa giai đoạn chỉ số/VaR", False),
+        ("    7.6. Kiểm chứng theo 6 mốc giai đoạn lịch sử VN30 (M1 → M6)", False),
         ("8. Kết luận", True),
         ("Tài liệu tham khảo", True),
     ]
@@ -780,6 +781,44 @@ def main():
                width_cm=15.4)
     add_body(doc,
         "Hai kết quả bổ trợ từ giai đoạn nghiên cứu chuỗi chỉ số VN30 trước đó cũng khớp hoàn toàn với bức tranh trên: trên chuỗi chỉ số đơn lẻ (2024–2026), kiểm định Kupiec cho thấy giả định phân phối chuẩn ước lượng tốt VaR 95% (tỷ lệ vượt 4,75%–5,40%) nhưng đánh giá thấp đuôi VaR 99% (tỷ lệ vượt 1,94%–2,38%, bác bỏ 5/6 mô hình), đồng thời các mạng phức tạp dễ quá khớp sớm khi cỡ mẫu nhỏ. Việc chuyển sang mô hình hóa cấp độ cổ phiếu thành phần (panel) kết hợp đa họ chuyên gia đơn giản hóa (Equal / Intercept / Equal3_noVIX) giải quyết hiệu quả vấn đề cỡ mẫu và tạo ra cải thiện nhất quán trên cả hai thị trường.")
+
+    # 7.6 Historical milestones M1-M6
+    add_h2(doc, "7.6. Kiểm chứng theo 6 mốc giai đoạn lịch sử VN30 (M1 → M6)")
+    add_body(doc,
+        "Nhằm đánh giá ảnh hưởng của việc chọn điểm bắt đầu lịch sử huấn luyện trước các chuyển dịch chế độ lớn trên thị trường Việt Nam, nhóm kiểm chứng 6 mô hình đại diện (HAR, EGARCH, RG-ResMoE, Equal, Intercept, Gate4) qua 6 mốc cố định: M1 (Train 2015–2018 → Test 2020 COVID), M2 (2015–2020 → Test 2022 sập mạnh), M3 (2020–2022 → Test 2024 bình ổn), và bộ ba đối chứng cùng tập Test 2025–2026 gồm M4 (bắt đầu từ COVID 2020–2023), M5 (toàn bộ từ 2015–2023) và M6 (hậu COVID 2021–2023).")
+
+    ms_df = pd.read_csv(VN_RES / "milestones" / "milestones_summary.csv")
+    ms_models = ["HAR", "EGARCH", "RG-ResMoE", "Equal", "Intercept", "Gate4"]
+    mids = ["M1", "M2", "M3", "M4", "M5", "M6"]
+    piv_ic = ms_df.pivot(index="model", columns="milestone", values="IC").loc[ms_models, mids]
+    piv_ql = ms_df.pivot(index="model", columns="milestone", values="QLIKE").loc[ms_models, mids]
+    piv_rm = ms_df.pivot(index="model", columns="milestone", values="RMSE").loc[ms_models, mids]
+
+    ms_rows = []
+    for m in ms_models:
+        ms_rows.append([
+            m,
+            f"{vn(piv_ic.loc[m,'M1'])} / {vn(piv_ql.loc[m,'M1'])}",
+            f"{vn(piv_ic.loc[m,'M2'])} / {vn(piv_ql.loc[m,'M2'])}",
+            f"{vn(piv_ic.loc[m,'M3'])} / {vn(piv_ql.loc[m,'M3'])}",
+            f"{vn(piv_ic.loc[m,'M4'])} / {vn(piv_ql.loc[m,'M4'])}",
+            f"{vn(piv_ic.loc[m,'M5'])} / {vn(piv_ql.loc[m,'M5'])}",
+            f"{vn(piv_ic.loc[m,'M6'])} / {vn(piv_ql.loc[m,'M6'])}",
+        ])
+    add_styled_table(
+        doc,
+        "Bảng 9. Kết quả IC ↑ / QLIKE ↓ của 6 mô hình đại diện qua 6 mốc lịch sử VN30 (M1 → M6)",
+        ["Mô hình", "M1 (→20)", "M2 (→22)", "M3 (→24)", "M4 (20→25–26)", "M5 (15→25–26)", "M6 (21→25–26)"],
+        ms_rows,
+        bold_cells={(3, 1), (3, 2), (3, 3), (3, 4), (3, 5), (3, 6)},
+        col_widths_cm=[2.3, 2.35, 2.35, 2.35, 2.40, 2.40, 2.35],
+        font_size=8.1,
+    )
+    add_figure(doc, FIG_NB / "fig14_vn30_milestones.png",
+               "Hình 15. So sánh IC và QLIKE của 6 mô hình đại diện qua 6 mốc giai đoạn lịch sử VN30 (M1 → M6)",
+               width_cm=15.4)
+    add_body(doc,
+        "Kết quả khẳng định hai điểm quan trọng: (1) Equal dẫn đầu IC ở 6/6 mốc và QLIKE ở 5/6 mốc (còn Intercept dẫn đầu RMSE ở 4/6 mốc), đặc biệt trụ vững vượt trội RG-ResMoE và cổng động Gate4 ngay khi chỉ học thời bình rồi đụng cú sốc COVID-2020 (M1: QLIKE 0,6533 so với 0,7640 và 0,7146); (2) Khi cùng kiểm tra trên giai đoạn mới nhất 2025–2026, bắt đầu huấn luyện từ giai đoạn COVID 2020 (M4) cho QLIKE tốt nhất toàn bộ (0,6329 so với 0,6429 ở M5 và 0,6382 ở M6) cùng IC ngang đỉnh (0,4761) dù chỉ dùng nửa lượng dữ liệu của M5, trong khi bỏ cả năm 2020 (M6) làm mất thông tin cú sốc và giảm chất lượng dự báo ở mọi chỉ số.")
 
     # 8. Kết luận
     add_h1(doc, "8. Kết luận")

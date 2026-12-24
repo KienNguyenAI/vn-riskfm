@@ -649,6 +649,53 @@ fig.legend(handles, lbls, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.03)
 plt.tight_layout(rect=[0, 0, 1, 0.94])
 rp.save(fig, "fig13_us_vs_vn30_transfer.png")
 plt.show()"""),
+
+        md("""## 7. Kiểm chứng qua 6 mốc giai đoạn lịch sử VN30 (M1 → M6)
+
+Đánh giá riêng 6 mô hình đại diện (`HAR`, `EGARCH`, `RG-ResMoE`, `Equal`, `Intercept`, `Gate4`) trên 6 kịch bản chia mốc theo các sự kiện lớn của VN30:
+- **M1:** Train `2015–2018` | Val `2019` | Test `2020` (Tiền COVID → COVID-19)
+- **M2:** Train `2015–2020` | Val `2021` | Test `2022` (Bình ổn + COVID → Sập 2022)
+- **M3:** Train `2020–2022` | Val `2023` | Test `2024` (Từ COVID → Năm êm 2024)
+- **M4:** Train `2020–2023` | Val `2024` | Test `2025–2026` (Từ COVID → Mới nhất)
+- **M5:** Train `2015–2023` | Val `2024` | Test `2025–2026` (Toàn bộ từ 2015 → Mới nhất)
+- **M6:** Train `2021–2023` | Val `2024` | Test `2025–2026` (Hậu COVID bỏ 2020 → Mới nhất)"""),
+
+        code("""ms = pd.read_csv(VN_RES / "milestones" / "milestones_summary.csv")
+ms_models = ["HAR", "EGARCH", "RG-ResMoE", "Equal", "Intercept", "Gate4"]
+mids = ["M1", "M2", "M3", "M4", "M5", "M6"]
+piv_ic_m = ms.pivot(index="model", columns="milestone", values="IC").loc[ms_models, mids]
+piv_ql_m = ms.pivot(index="model", columns="milestone", values="QLIKE").loc[ms_models, mids]
+piv_rm_m = ms.pivot(index="model", columns="milestone", values="RMSE").loc[ms_models, mids]
+display(piv_ic_m.round(4))
+display(piv_ql_m.round(4))
+display(piv_rm_m.round(4))
+
+fig, axes = rp.figure(height=3.4, width=7.6, nrows=1, ncols=2)
+x = np.arange(len(mids))
+w = 0.13
+cm = {"HAR": "#94A3B8", "EGARCH": rp.GRAY, "RG-ResMoE": rp.RED, "Equal": rp.BLUE, "Intercept": rp.GREEN, "Gate4": rp.ORANGE}
+for i, m in enumerate(ms_models):
+    off = (i - 2.5) * w
+    axes[0].bar(x + off, piv_ic_m.loc[m].values, width=w, color=cm[m], label=m)
+    axes[1].bar(x + off, piv_ql_m.loc[m].values, width=w, color=cm[m], label=m)
+
+axes[0].set_xticks(x); axes[0].set_xticklabels(mids)
+axes[0].set_ylim(0.30, 0.55)
+axes[0].set_ylabel("IC (↑ tốt hơn)")
+axes[0].set_title("IC qua 6 mốc giai đoạn (M1 → M6)")
+rp.clean_axes(axes[0], "y")
+
+axes[1].set_xticks(x); axes[1].set_xticklabels(mids)
+axes[1].set_ylim(0.50, 0.85)
+axes[1].set_ylabel("QLIKE (↓ tốt hơn)")
+axes[1].set_title("QLIKE qua 6 mốc giai đoạn (M1 → M6)")
+rp.clean_axes(axes[1], "y")
+
+handles, lbls = axes[0].get_legend_handles_labels()
+fig.legend(handles, lbls, loc="upper center", ncol=6, bbox_to_anchor=(0.5, 1.04), fontsize=8.3)
+plt.tight_layout(rect=[0, 0, 1, 0.94])
+rp.save(fig, "fig14_vn30_milestones.png")
+plt.show()"""),
     ]
     nb = nbf.v4.new_notebook(cells=cells)
     nb.metadata["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
