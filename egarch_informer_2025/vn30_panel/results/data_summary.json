@@ -1,0 +1,23 @@
+{
+  "raw_rows": 73855,
+  "raw_tickers": 30,
+  "vn_calendar_days": 2960,
+  "vn_calendar_start": "2015-01-05",
+  "vn_calendar_end": "2026-11-13",
+  "rows_outside_vn_cal": 10,
+  "zero_vol_rows": 14,
+  "nonpos_adj_close": 0,
+  "calendar_span_rows": 73889,
+  "rows_dropped_warmup_missing_target": 2851,
+  "valid_panel_rows": 71038,
+  "valid_dates": 2895,
+  "valid_tickers": 30,
+  "valid_start": "2015-04-07",
+  "valid_end": "2026-11-06",
+  "n_windows": 37,
+  "test_start": "2017-04-12",
+  "test_end": "2026-08-11",
+  "total_test_rows": 61659,
+  "total_test_days": 2331,
+  "total_ic_eligible_days": 2182
+}

@@ -12,3 +12,13 @@ venv/
 ~$*
 .DS_Store
 Thumbs.db
+
+# Kết quả chạy notebook ở máy (trên Kaggle là /kaggle/working)
+working/
+
+# Kết quả cũ, không dùng (chạy bằng code trước bản sửa 19/11)
+ket_qua_cu_*/
+*.rar
+
+# Lưu trữ code cũ (không đưa lên git)
+luu_tru/
